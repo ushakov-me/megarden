@@ -190,7 +190,7 @@ function startMqtt(){
   if(el('muser').value&&el('mpass').value)openWs();else log('введите учётные данные MQTT');
 }
 function openWs(){
-  wsOk=false;
+  wsOk=false;pid=1;                                        // packet-id всегда 1..4: старые соединения не наращивают счётчик
   var path=pathIdx===0?'/mqtt':'/';                       // путь WSS выясняется вживую: /mqtt, потом /
   ws=new WebSocket(T.broker+path,'mqtt');ws.binaryType='arraybuffer';   // 'mqtt' обязательно: без подпротокола wqtt принимает WS, но игнорирует кадры
   log('подключение '+T.broker+path);
@@ -221,8 +221,9 @@ function openWs(){
       pollLog();
       if(!logT){logT=setInterval(pollLog,30000);}     // журнал устройства (история + дельты)
     } else if(t===3){                                      // PUBLISH (QoS0)
-      var i=1,mul=1,val=b[1]&127;
-      while(b[i]&128){i++;val+=(b[i]&127)*mul;mul*=128;}   // remaining length
+      // wqtt отдаёт один MQTT-пакет в одном WS-фрейме; remaining length только пропускаем.
+      var i=1;
+      while(b[i]&128){i++;}
       var hdr=i+1,tl=(b[hdr]<<8)|b[hdr+1],topic='';
       for(var j=0;j<tl;j++)topic+=String.fromCharCode(b[hdr+2+j]);
       var pl='';for(var k=hdr+2+tl;k<b.length;k++)pl+=String.fromCharCode(b[k]);
@@ -309,8 +310,12 @@ function saveSet(){
   var on=el('f_on').value.trim(),off=el('f_off').value.trim(),onwe=el('f_onwe').value.trim();
   var t=/^([01]?\d|2[0-3]):[0-5]\d$/;
   if(!t.test(on)||!t.test(off)||(onwe&&!t.test(onwe))){log('ошибка: время должно быть ЧЧ:ММ');return;}
-  var cyc=parseInt(el('f_cyc').value,10),dur=parseInt(el('f_dur').value,10),bud=parseInt(el('f_bud').value,10);
-  if(isNaN(cyc)||isNaN(dur)||isNaN(bud)||cyc<0||dur<0||bud<0){log('ошибка: числа 0 и больше');return;}
+  var cs=el('f_cyc').value.trim(),ds=el('f_dur').value.trim(),bs=el('f_bud').value.trim();
+  if(!/^\d+$/.test(cs)||!/^\d+$/.test(ds)||!/^\d+$/.test(bs)){log('ошибка: числа 0 и больше');return;}
+  var cyc=Number(cs),dur=Number(ds),bud=Number(bs);
+  if(cyc>16){log('ошибка: циклы 0..16');return;}
+  if(dur<1||dur>3600){log('ошибка: длительность 1..3600 с');return;}
+  if(bud>7200){log('ошибка: бюджет 0..7200 с');return;}
   cmd('MgLightOn',on);cmd('MgLightOff',off);
   if(onwe)cmd('MgLightOnWe',onwe);                    // пусто = не менять (стык со старой прошивкой)
   cmd('MgCycles',String(cyc));cmd('MgCycle',String(dur));cmd('MgBudget',String(bud));
