@@ -33,9 +33,13 @@ button.warn{background:#e8734a}
 .mode-switch button:focus-visible{outline:2px solid #e6f2e9;outline-offset:2px}
 .mode-switch button:disabled{opacity:1}
 input{width:100%;border:1px solid #6fcf8f;border-radius:3px;background:#1b3325;color:#e6f2e9;padding:6px;text-align:center;margin:4px 0}
-#log{background:#0a140e;color:#b7e3c4;border-radius:3px;padding:6px;font-size:0.9em;word-break:break-all}
-#log div{margin:2px 0}
+#log{background:#0a140e;color:#b7e3c4;border:1px solid #6fcf8f;border-radius:7px;padding:6px;font-size:0.9em;line-height:16px;word-break:break-all;max-height:254px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#6fcf8f #0a140e}
+#log div{margin:0;padding:2px 0;min-height:20px;line-height:16px}
 #log div.w{color:#e8734a}
+#log::-webkit-scrollbar{width:6px}
+#log::-webkit-scrollbar-track{background:#0a140e;border-radius:7px}
+#log::-webkit-scrollbar-thumb{background:#6fcf8f;border-radius:7px}
+#log:focus-visible{outline:2px solid #e6f2e9;outline-offset:2px}
 .net{font-size:0.85em;text-align:center;color:#9fbfa8;margin-top:8px}
 .frow{display:flex;align-items:center;margin:4px 0}
 .frow span{flex:1;text-align:left;color:#9fbfa8}
@@ -74,7 +78,7 @@ input{width:100%;border:1px solid #6fcf8f;border-radius:3px;background:#1b3325;c
 </div>
 </div>
 <h4>Журнал</h4>
-<div id="log"></div>
+<div id="log" tabindex="0" aria-label="Журнал событий"></div>
 <button id="btnrst" class="warn" onclick="doRestart()">Перезагрузка</button>
 <div class="net" id="netinfo"></div>
 </div>
