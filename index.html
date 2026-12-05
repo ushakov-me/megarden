@@ -56,7 +56,6 @@ input{width:100%;border:1px solid #6fcf8f;border-radius:3px;background:#1b3325;c
 <div id="pages">
 <button id="btnset" onclick="toggleSet()">Настройки</button>
 <button id="btnsys" onclick="location.href='/mg3sys'">Параметры Tasmota</button>
-<button id="btnrst" class="warn" onclick="doRestart()">Перезагрузка</button>
 </div>
 <div id="setform" style="display:none">
 <h4 style="margin-top:8px">Настройки полива</h4>
@@ -76,6 +75,7 @@ input{width:100%;border:1px solid #6fcf8f;border-radius:3px;background:#1b3325;c
 </div>
 <h4>Журнал</h4>
 <div id="log"></div>
+<button id="btnrst" class="warn" onclick="doRestart()">Перезагрузка</button>
 <div class="net" id="netinfo"></div>
 </div>
 <script>
@@ -124,8 +124,8 @@ function render(){
   el('stat').innerHTML=rows.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('');
   var manual=String(st.Mode).toLowerCase()!=='auto',c='';
   c+="<div class='mode-switch' role='group' aria-label='Режим работы'>";
-  c+="<button type='button' aria-pressed='"+manual+"'"+(manual?" disabled":"")+" onclick=\"cmd('MgMode','0')\">MANUAL</button>";
-  c+="<button type='button' aria-pressed='"+(!manual)+"'"+(!manual?" disabled":"")+" onclick=\"cmd('MgMode','1')\">AUTO</button>";
+  c+="<button type='button' aria-pressed='"+manual+"'"+(manual?" disabled":"")+" onclick=\"cmd('MgMode','1')\">MANUAL</button>";
+  c+="<button type='button' aria-pressed='"+(!manual)+"'"+(!manual?" disabled":"")+" onclick=\"cmd('MgMode','0')\">AUTO</button>";
   c+="</div>";
   if(manual){
     c+="<button onclick=\"cmd('MgLight','"+(st.Light?0:1)+"')\">Свет "+(st.Light?'ВЫКЛ':'ВКЛ')+"</button>";
