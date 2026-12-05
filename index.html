@@ -91,7 +91,7 @@ button{margin-top:6px;margin-bottom:6px}
 <button onclick="mqttReconnect()">Переподключиться</button>
 </div>
 </div>
-<h4>Журнал</h4>
+<h4 id="loghead">Журнал</h4>
 <div id="log" tabindex="0" aria-label="Журнал событий"></div>
 <button id="btnrst" class="warn" onclick="doRestart()">Перезагрузка</button>
 <div class="net" id="netinfo"></div>
@@ -292,14 +292,15 @@ function cmd(name,arg){
 }
 
 /* ---------- настройки / страницы / перезагрузка ---------- */
+function showLog(show){el('loghead').hidden=!show;el('log').hidden=!show;}
 function toggleSet(){
-  var f=el('setform');
-  if('none'===f.style.display){
+  var f=el('setform'),open='none'===f.style.display;
+  if(open){
     fillSet();
     el('mqttsec').style.display=('mqtt'===mode)?'block':'none';   // секция MQTT - только в «Удалённо»
-    f.style.display='block';
   }
-  else{f.style.display='none';}
+  f.style.display=open?'block':'none';
+  showLog(!open);
 }
 function mqttReconnect(){                             // учётки из настроек -> подключение
   el('muser').value=el('f_muser').value;
@@ -310,7 +311,7 @@ function mqttReconnect(){                             // учётки из на�
   log('переподключение с новыми учётками…');
   if(ws){try{ws.close();}catch(e){setTimeout(openWs,500);}}   // onclose сам переподключится через 3 с
   else{openWs();}
-  el('setform').style.display='none';
+  el('setform').style.display='none';showLog(true);
 }
 function maskT(i){                                    // маска времени: только цифры -> "Ч:ММ" на лету
   var d=i.value.replace(/\D/g,'').slice(0,4),h=d.slice(0,2),v=d;
@@ -349,7 +350,7 @@ function saveSet(){
   if(onwe)cmd('MgLightOnWe',onwe);                    // пусто = не менять (стык со старой прошивкой)
   cmd('MgCycles',String(cyc));cmd('MgCycle',String(dur));cmd('MgBudget',String(bud));
   log('настройки отправлены: будни '+on+'-'+off+(onwe?', вых вкл '+onwe:'')+', циклов '+cyc+', '+dur+' с, бюджет '+bud+' с');
-  el('setform').style.display='none';
+  el('setform').style.display='none';showLog(true);
 }
 function doRestart(){
   if(!confirm('Перезагрузить устройство?')){return;}
