@@ -23,6 +23,15 @@ td{text-align:right;padding:3px 2px}
 .conn{text-align:center;font-size:0.9em;color:#9fbfa8;margin:4px 0}
 button{display:block;width:100%;margin:8px 0;padding:6px 10px;border:none;border-radius:3px;background:#6fcf8f;color:#0d1a12;font-size:1em;cursor:pointer}
 button.warn{background:#e8734a}
+.mode-switch{display:flex;width:100%;margin:10px 0 12px;padding:3px;border:1px solid #6fcf8f;border-radius:7px;background:#0a140e}
+.mode-switch button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;width:auto;min-width:0;min-height:44px;margin:0;padding:8px 6px;border-radius:4px;background:transparent;color:#9fbfa8;font-size:12px;font-weight:700;letter-spacing:.035em;line-height:1.2;transition:transform .16s ease-out}
+.mode-switch button[aria-pressed='true']{background:#6fcf8f;color:#0d1a12;cursor:default}
+.mode-switch button:first-child[aria-pressed='true']{background:#e8734a}
+.mode-switch button[aria-pressed='true']::before{content:'\2713';font-size:1.1em;line-height:1}
+.mode-switch button[aria-pressed='false']:hover{background:#1b3325;color:#e6f2e9}
+.mode-switch button[aria-pressed='false']:active{transform:scale(.98)}
+.mode-switch button:focus-visible{outline:2px solid #e6f2e9;outline-offset:2px}
+.mode-switch button:disabled{opacity:1}
 input{width:100%;border:1px solid #6fcf8f;border-radius:3px;background:#1b3325;color:#e6f2e9;padding:6px;text-align:center;margin:4px 0}
 #log{background:#0a140e;color:#b7e3c4;border-radius:3px;padding:6px;font-size:0.9em;word-break:break-all}
 #log div{margin:2px 0}
@@ -114,8 +123,10 @@ function render(){
     ['DS3231',mapRtc(st.Rtc,st.RtcT)]];
   el('stat').innerHTML=rows.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('');
   var manual=String(st.Mode).toLowerCase()!=='auto',c='';
-  c+=manual?"<button class='warn' onclick=\"cmd('MgMode','0')\">&#8658; AUTO mode</button>"
-           :"<button onclick=\"cmd('MgMode','1')\">&#8658; MANUAL mode</button>";
+  c+="<div class='mode-switch' role='group' aria-label='Режим работы'>";
+  c+="<button type='button' aria-pressed='"+manual+"'"+(manual?" disabled":"")+" onclick=\"cmd('MgMode','0')\">MANUAL</button>";
+  c+="<button type='button' aria-pressed='"+(!manual)+"'"+(!manual?" disabled":"")+" onclick=\"cmd('MgMode','1')\">AUTO</button>";
+  c+="</div>";
   if(manual){
     c+="<button onclick=\"cmd('MgLight','"+(st.Light?0:1)+"')\">Свет "+(st.Light?'ВЫКЛ':'ВКЛ')+"</button>";
     if(st.Water==='idle')c+="<button onclick=\"cmd('MgWater','1')\">Полив 1 цикл</button>";
